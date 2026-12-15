@@ -1,0 +1,12 @@
+{
+  "name": "conspiracidia",
+  "version": "1.0.0",
+  "description": "A community for exploring and debating mysteries.",
+  "scripts": {
+    "start": "python3 -m http.server 4173"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
