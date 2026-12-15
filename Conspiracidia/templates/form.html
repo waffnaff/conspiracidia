@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set publish = mode == 'publish' %}
+{% set login = mode == 'login' %}
+{% set edit = mode == 'settings' %}
+{% set heading = 'Publish Theory' if publish else 'Edit profile' if edit else 'Log in' if login else 'Create account' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<form class="sheet paper {{ 'auth' if not publish }}" method="post" enctype="multipart/form-data">
+  <i></i><a href="/">{{ icon('back') }} Theory Board</a>
+  <h1>{{ heading }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="token" value="{{ token }}">
+  {% if publish %}
+    <label>Title<input required name="title" maxlength="100" value="{{ request.form.title }}"></label>
+    <label>Category<select required name="category">
+      <option value="">Select a category</option>
+      {% for category in categories %}<option value="{{ loop.index0 }}" {{ 'selected' if request.form.category == loop.index0|string }}>{{ category }}</option>{% endfor %}
+    </select></label>
+    <label>Description<textarea required rows="7" maxlength="20000" name="body">{{ request.form.body }}</textarea></label>
+    <label>Photo (PNG or JPEG, up to 4 MB)<input type="file" name="image" accept="image/jpeg,image/png"></label>
+    <label>Sources / Evidence<textarea name="sources">{{ request.form.sources }}</textarea></label>
+    <label>Tags<input name="tags" value="{{ request.form.tags }}"></label>
+  {% elif edit %}
+    <div class="avatar-edit">
+      <span class="avatar">{% if me.avatar_version %}<img src="{{ url_for('avatar', name=me.name) }}?v={{ me.avatar_version }}" alt="Current profile picture">{% else %}{{ icon('person') }}{% endif %}</span>
+      <label>Profile picture (PNG or JPEG, up to 2 MB)<input type="file" name="avatar" accept="image/jpeg,image/png"></label>
+    </div>
+    {% if me.avatar_version %}<label class="check"><input type="checkbox" name="remove_avatar" value="1"> Remove current picture</label>{% endif %}
+    <label>Username<input required name="name" autocomplete="username" pattern="[a-zA-Z0-9_]{3,24}" placeholder="3-24 letters, numbers or underscores" value="{{ request.form.name if request.method == 'POST' else me.name }}"></label>
+    <label>Bio<textarea name="bio" rows="5" maxlength="500" placeholder="Tell the community what you investigate...">{{ request.form.bio if request.method == 'POST' else me.bio }}</textarea></label>
+  {% else %}
+    <label>Username<input required name="name" autocomplete="username" pattern="[a-zA-Z0-9_]{3,24}" placeholder="3-24 letters, numbers or underscores" value="{{ request.form.name }}"></label>
+    <label>Password<input required name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'current-password' if login else 'new-password' }}" placeholder="At least 8 characters"></label>
+  {% endif %}
+  <button class="gold">{{ 'Save profile' if edit else heading }}</button>
+  {% if edit %}
+    <a href="{{ url_for('board', name=me.name) }}">Cancel</a>
+  {% elif not publish %}
+    <a href="{{ url_for('auth', mode='register' if login else 'login', post=post, publish=request.args.get('publish')) }}">{{ 'Create account' if login else 'Log in' }}</a>
+  {% endif %}
+</form>
+{% endblock %}

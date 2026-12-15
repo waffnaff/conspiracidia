@@ -1,0 +1,24 @@
+{% macro photo(p) %}
+{% if p.mime or p.photo %}
+<div class="photo {{ p.photo or 'upload' }}">
+  <img src="{{ '/image/' ~ p.id if p.mime else '/static/' ~ p.photo ~ '.jpg' }}" alt="{{ p.title }}">
+  {% if p.photo == 'forest' %}
+  <svg class="saucer" viewBox="0 0 300 140" aria-hidden="true">
+    <defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#efece3"/><stop offset=".45" stop-color="#777"/><stop offset=".7" stop-color="#222"/><stop offset=".83" stop-color="#ccc"/><stop offset="1" stop-color="#252423"/></linearGradient></defs>
+    <path fill="url(#metal)" d="M8 82Q24 72 96 53Q145 -3 204 53Q265 68 292 82Q166 139 8 82"/>
+    <ellipse cx="150" cy="84" rx="140" ry="13" fill="#211e1c"/>
+    <ellipse cx="150" cy="95" rx="77" ry="16" fill="url(#metal)"/>
+    <path stroke="white" stroke-width="4" stroke-dasharray="8 17" d="M34 82Q150 94 270 82"/>
+  </svg>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+{% macro meta(p) %}
+<div class="meta">
+  <a href="{{ url_for('board',name=p.author) }}">{{ p.author }}</a>
+  <time datetime="{{ p.day }}">{{ p.day }}</time>
+  <span>{{ icon('eye') }} {{ '{:,}'.format(p.views) }}</span>
+  <button class="like" data-id="{{ p.id }}" aria-label="Like {{ p.title }}" aria-pressed="{{ 'true' if p.liked else 'false' }}">{{ icon('heart') }} <b>{{ '{:,}'.format(p.hearts) }}</b></button>
+</div>
+{% endmacro %}

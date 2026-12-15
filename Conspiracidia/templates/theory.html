@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+{% from "post.html" import photo,meta with context %}
+<article class="sheet paper">
+  <i></i>
+  <a href="/">{{ icon('back') }} Theory Board</a>
+  <h1>{{ item.title }}</h1>
+  {{ meta(item) }}
+  {{ photo(item) }}
+  <div class="label c{{ item.category }}">{{ categories[item.category] }}</div>
+  <p>{{ item.body }}</p>
+  {% if item.sources %}<h3>Sources / Evidence</h3><p>{{ item.sources|urlize }}</p>{% endif %}
+  {% if item.tags %}<h3>Tags</h3><p>{{ item.tags }}</p>{% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+{% from "post.html" import photo,meta with context %}
+<section class="hero">
+  <div class="banner">
+    {% if profile %}<span class="avatar big">{% if profile.avatar_version %}<img src="{{ url_for('avatar', name=name) }}?v={{ profile.avatar_version }}" alt="">{% else %}{{ icon('person') }}{% endif %}</span>{% endif %}
+    <h1>{{ name or 'The Theory Board' }}</h1>
+    {% if name %}
+    {% if profile.bio %}<p class="bio">{{ profile.bio }}</p>{% endif %}
+    <p>{{ posts|length }} matching theories{% if name == user %} &middot; <a href="{{ url_for('settings') }}">Edit profile</a> &middot; <button form="logout">Log out</button>{% endif %}</p>
+    <form id="logout" method="post" action="/logout"><input type="hidden" name="token" value="{{ token }}"></form>
+    {% else %}
+    <p>Explore the mysteries. Publish your theories. Convince the community.</p>
+    {% endif %}
+  </div>
+  <aside aria-hidden="true"><i></i>Trust no one
+    <svg viewBox="0 0 110 54" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M15 33Q55 -5 95 32Q54 62 15 33M13 35Q54 -7 97 33M54 10V1M39 13l-5-9M24 20l-8-6M70 12l4-9M84 18l7-6"/>
+      <circle cx="55" cy="30" r="14"/><circle cx="55" cy="30" r="7" fill="currentColor"/><circle cx="58" cy="27" r="2" fill="#ffe182"/>
+    </svg>
+  </aside>
+</section>
+<form class="filters">
+  {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+  <div class="tabs">
+    <button name="sort" value="trending" aria-pressed="{{ 'false' if latest else 'true' }}">{{ icon('fire') }} Trending</button>
+    <button name="sort" value="latest" aria-pressed="{{ 'true' if latest else 'false' }}">{{ icon('clock') }} Latest</button>
+  </div>
+  <label class="categories">{{ icon('folder') }}
+    <select aria-label="Category" name="category" onchange="this.form.requestSubmit(this.form.querySelector('[aria-pressed=true]'))">
+      <option value="">All Categories</option>
+      {% for category in categories %}<option value="{{ loop.index0 }}" {{ 'selected' if cat == loop.index0 }}>{{ category }}</option>{% endfor %}
+    </select>{{ icon('down') }}
+  </label>
+</form>
+{% if query %}<a class="result" href="/">Results for “{{ query }}” &times;</a>{% endif %}
+<section class="grid">
+  <svg id="strings" aria-hidden="true"></svg>
+  {% for p in posts %}
+  <article class="card paper">
+    <i></i>
+    {{ photo(p) }}
+    <div class="label c{{ p.category }}">{{ categories[p.category] }}</div>
+    <h2><a href="/theory/{{ p.id }}">{{ p.title }}</a></h2>
+    {% if not p.mime and not p.photo %}<p class="excerpt">{{ p.body|truncate(170) }}</p>{% endif %}
+    {{ meta(p) }}
+  </article>
+  {% else %}
+  <div class="paper empty">No theories here yet. <a href="/publish">Pin a theory</a> or <a href="/">browse all</a>.</div>
+  {% endfor %}
+</section>
+{% endblock %}

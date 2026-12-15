@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="{{ token }}">
+<title>{% block title %}Theory Board{% endblock %} | Conspiracidia</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/board.js"></script>
+<body>
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#{{ name }}"/></svg>
+{%- endmacro %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="eye"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></g>
+    <g id="search"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></g>
+    <path id="plus" d="M12 4v16M4 12h16"/>
+    <g id="person"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></g>
+    <path id="heart" d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/>
+    <path id="fire" d="M12 2Q13 8 7 12L6 8Q-3 21 12 22C22 22 24 10 12 2Z M12 22Q7 20 13 14Q18 20 12 22Z"/>
+    <g id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></g>
+    <path id="folder" d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/>
+    <path id="down" d="m6 9 6 6 6-6"/>
+    <path id="back" d="M21 12H3m7-7-7 7 7 7"/>
+    <path id="bulb" d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/>
+  </defs>
+</svg>
+<header><nav>
+  <a class="brand" href="/">
+    <svg viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+      <path d="M32 3 61 52H3Z M14 33 4 29M18 24 10 18M50 33l10-4M46 24l8-6M24 15l-4-8M40 15l4-8"/>
+      <path d="M15 36Q32 16 49 36Q32 54 15 36Z"/><circle cx="32" cy="35" r="7"/><circle cx="32" cy="35" r="3" fill="currentColor"/>
+    </svg>Conspiracidia
+  </a>
+  <form action="/" class="search">{{ icon('search') }}<input type="search" name="q" placeholder="Search theories..." aria-label="Search theories" value="{{ query }}"><kbd>/</kbd></form>
+  <a class="gold" href="/publish">{{ icon('plus') }} Publish Theory</a>
+  <div class="folder">
+    <button type="button" class="account" aria-expanded="false" aria-controls="folder-menu" aria-label="{{ 'Open profile folder for ' ~ user if user else 'Open account folder' }}">
+      <span class="avatar">{% if has_avatar %}<img src="{{ url_for('avatar', name=user) }}?v={{ has_avatar }}" alt="">{% else %}{{ icon('person') }}{% endif %}</span>
+      <span class="name">{{ user or 'Guest' }}</span>
+    </button>
+    <div class="inside" id="folder-menu">
+      {% if user %}
+      <a href="{{ url_for('board', name=user) }}">{{ icon('folder') }} My theories</a>
+      <a href="{{ url_for('settings') }}">{{ icon('person') }} Edit profile</a>
+      <a href="/publish">{{ icon('plus') }} Publish Theory</a>
+      <form method="post" action="/logout"><input type="hidden" name="token" value="{{ token }}"><button>{{ icon('back') }} Log out</button></form>
+      {% else %}
+      <a href="/login">{{ icon('person') }} Log in</a>
+      <a href="/register">{{ icon('plus') }} Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav></header>
+<main>{% block content %}{% endblock %}</main>
+<button id="lamp" aria-label="Cursor spotlight" title="Toggle cursor spotlight" aria-pressed="true">{{ icon('bulb') }}</button>
+<div id="shade"></div>
+</body></html>
