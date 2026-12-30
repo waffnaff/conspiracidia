@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% set live = item and item.published %}
+{% block title %}{{ 'Edit · ' ~ item.title if item and item.title else 'New case' }}{% endblock %}
+{% block content %}
+{% set data = dict(mode='edit', layout=layout, categories=categories, theory=item.id if item else None,
+  published=(live and True) or False, pending=pending, author=item.author if item else user,
+  day=item.created[:10] if item and item.created else 'Draft') %}
+<form id="editor" class="studio-room studio" data-mode="edit" method="post" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="topbar">
+    <a href="{{ url_for('board', name=user) }}" class="icon-btn" aria-label="Back to my theories" title="Back to my theories">{{ icon('back') }}</a>
+    <button type="button" class="room-menu" aria-expanded="false" title="Site navigation">Menu</button>
+    <details class="file-menu">
+      <summary>File</summary>
+      <div class="menu" role="menu">
+        <button type="button" role="menuitem" data-file="details">Case details…</button>
+        <button type="button" role="menuitem" data-file="site">Site navigation</button>
+        <button type="button" role="menuitem" data-file="versions">Version history…</button>
+        <button type="button" role="menuitem" data-file="duplicate">Duplicate theory</button>
+        {% if item and not live %}<button type="button" role="menuitem" data-file="delete" class="danger">Delete draft</button>{% endif %}
+      </div>
+    </details>
+    <input class="title-inline" aria-label="Theory title" maxlength="100" placeholder="Untitled theory">
+    <span class="save-status" role="status" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <button type="button" data-cmd="undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+    <button type="button" data-cmd="redo" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+    <button type="button" data-cmd="library" title="Show or hide the object library">Library</button>
+    <button type="button" data-cmd="props" title="Show or hide properties">Properties</button>
+    <button type="button" data-cmd="ui" title="Hide the interface (\)">Hide UI</button>
+    <button type="button" data-cmd="preview" aria-pressed="false" title="See the room exactly as visitors will"><span>Preview</span></button>
+    {% if not live %}<button type="submit" value="draft" title="Save draft (Ctrl+S)"><span class="label-long">Save draft</span><span class="label-short">Save</span></button>{% endif %}
+    <button type="submit" value="publish" class="gold"><span class="label-long">{{ 'Save live changes' if live else 'Publish' }}</span><span class="label-short">{{ 'Update' if live else 'Publish' }}</span></button>
+  </div>
+  <aside class="panel library" aria-label="Object library">
+    <div class="panel-head"><h2>Library</h2><span class="hint">Click to add · drag to place</span></div>
+    <input type="search" class="library-search" placeholder="Search objects" aria-label="Search objects">
+    <div class="library-body"></div>
+  </aside>
+  <div class="stage">
+    {% include "room.html" %}
+  </div>
+  <aside class="panel props" aria-label="Properties">
+    <div class="panel-head"><h2 class="props-title">Board</h2></div>
+    <div class="props-body"></div>
+  </aside>
+  <div class="recover" role="alert" hidden>
+    <span class="recover-text"></span>
+    <button type="button" data-recover="restore" class="gold">Restore</button>
+    <button type="button" data-recover="discard">Discard</button>
+  </div>
+  <button type="button" class="show-ui" data-cmd="show-ui">Show interface</button>
+  <button type="button" class="exit-preview gold" data-cmd="exit-preview"><span>Back to editing</span></button>
+  <input type="file" class="picker" accept="image/jpeg,image/png" hidden>
+  <dialog class="case-details sheet paper" aria-label="Case details">
+    <button type="button" class="dialog-close" data-close>Done</button>
+    <h1>Case details</h1>
+    <p class="hint">The title, category, description, sources and author also appear on documents on the board and desk.</p>
+    <div class="case-fields">
+      <label>Title<input required name="title" maxlength="100" value="{{ item.title or '' if item else '' }}"></label>
+      <label>Category<select required name="category">
+        <option value="">Select a category</option>
+        {% for category in categories %}<option value="{{ loop.index0 }}" {{ 'selected' if item and item.category == loop.index0 }}>{{ category }}</option>{% endfor %}
+      </select></label>
+    </div>
+    <label>Description<textarea required rows="5" maxlength="20000" name="body">{{ item.body or '' if item else '' }}</textarea></label>
+    <label>Sources / Evidence<textarea name="sources" rows="3" maxlength="10000">{{ item.sources or '' if item else '' }}</textarea></label>
+    <label>Tags<input name="tags" maxlength="500" value="{{ item.tags or '' if item else '' }}"></label>
+    <label>{{ 'Replace cover' if item and item.mime else 'Optional cover' }} (PNG or JPEG, up to 4 MB)<input type="file" name="image" accept="image/jpeg,image/png"></label>
+  </dialog>
+  <dialog class="versions" aria-label="Version history">
+    <div class="reader-top"><b>Version history</b><span class="spacer"></span><button type="button" data-close>Close</button></div>
+    <p class="hint">Each manual save and publish is kept (the latest 20). Loading a version replaces the editor contents; save to keep it.</p>
+    <div class="version-list"></div>
+  </dialog>
+  {% if not item %}
+  <dialog class="wizard sheet paper" aria-label="New case">
+    <div class="wizard-step">
+      <p class="step">Step 1 of 2</p>
+      <h1>Open a new case</h1>
+      <div class="case-fields">
+        <label>Theory title<input required name="wizard-title" maxlength="100" autofocus></label>
+        <label>Category<select required name="wizard-category">
+          <option value="">Select a category</option>
+          {% for category in categories %}<option value="{{ loop.index0 }}">{{ category }}</option>{% endfor %}
+        </select></label>
+      </div>
+      <label>Short description<textarea name="wizard-body" rows="3" maxlength="20000" placeholder="What do you think happened? You can expand this later."></textarea></label>
+      <label>Tags<input name="wizard-tags" maxlength="500" placeholder="lighthouse, 1962, ships"></label>
+      <label>Optional cover image (PNG or JPEG, up to 4 MB)<input type="file" name="wizard-image" accept="image/jpeg,image/png"></label>
+      <div class="wizard-actions"><button type="button" data-wizard="cancel">Cancel</button><button type="button" class="gold" data-wizard="next">Next: choose a board</button></div>
+    </div>
+    <div class="wizard-step" hidden>
+      <p class="step">Step 2 of 2</p>
+      <h1>Set up your investigation board</h1>
+      <p class="hint">Pick a board and a starting layout. You can change the board, desk and every item later.</p>
+      <h2 class="wizard-sub">Board</h2>
+      <div class="preset-grid"></div>
+      <h2 class="wizard-sub">Starting layout</h2>
+      <div class="starter-grid"></div>
+      <p class="wizard-error" role="alert"></p>
+      <div class="wizard-actions"><button type="button" data-wizard="back">Back</button><button type="button" class="gold" data-wizard="create">Create case and start building</button></div>
+    </div>
+  </dialog>
+  {% endif %}
+</form>
+<script type="module" src="/static/studio/studio.js"></script>
+{% endblock %}

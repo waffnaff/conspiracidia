@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 360">
+  <defs>
+    <linearGradient id="pot" x2="1"><stop stop-color="#6a3a22"/><stop offset=".45" stop-color="#a5603a"/><stop offset="1" stop-color="#5a2e18"/></linearGradient>
+    <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#5f8f4e"/><stop offset="1" stop-color="#2a4a26"/></linearGradient>
+  </defs>
+  <g fill="url(#leaf)" stroke="#1f3a1c" stroke-width="2">
+    <path d="M130 230 C80 200 40 150 50 90 C90 120 120 170 130 230Z"/>
+    <path d="M130 230 C180 200 220 150 214 84 C172 116 142 166 130 230Z"/>
+    <path d="M130 228 C112 160 104 90 132 20 C156 90 150 160 130 228Z"/>
+    <path d="M128 232 C74 228 30 214 10 176 C58 168 100 190 128 232Z"/>
+    <path d="M132 232 C186 228 230 214 250 176 C202 168 160 190 132 232Z"/>
+  </g>
+  <path d="M60 226 H200 L184 352 H76 Z" fill="url(#pot)" stroke="#3a1c0e" stroke-width="3"/>
+  <rect x="52" y="218" width="156" height="26" rx="6" fill="#b06a40" stroke="#3a1c0e" stroke-width="3"/>
+</svg>

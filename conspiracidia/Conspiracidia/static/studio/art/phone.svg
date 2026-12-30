@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250">
+  <defs>
+    <linearGradient id="bk" x2="0" y2="1"><stop stop-color="#3a3532"/><stop offset=".5" stop-color="#1a1715"/><stop offset="1" stop-color="#0a0908"/></linearGradient>
+    <radialGradient id="dial" cx=".42" cy=".38"><stop stop-color="#f4efe4"/><stop offset=".7" stop-color="#cfc7b6"/><stop offset="1" stop-color="#8f8778"/></radialGradient>
+  </defs>
+  <path d="M40 120 C40 70 90 60 170 60 C250 60 300 70 300 120 L320 230 C320 244 300 248 170 248 C40 248 20 244 20 230 Z" fill="url(#bk)" stroke="#000" stroke-width="3"/>
+  <path d="M20 50 C20 20 60 10 90 18 L110 40 C120 52 104 64 90 60 L80 56 C70 54 64 60 64 66 L70 70 L250 70 L256 66 C256 60 250 54 240 56 L230 60 C216 64 200 52 210 40 L230 18 C260 10 320 20 320 50 C320 66 300 72 290 70 L50 70 C40 72 20 66 20 50 Z" fill="url(#bk)" stroke="#000" stroke-width="3"/>
+  <circle cx="170" cy="160" r="66" fill="url(#dial)" stroke="#2a2522" stroke-width="4"/>
+  <g fill="#2a2522">
+    <circle cx="170" cy="110" r="10"/><circle cx="205" cy="122" r="10"/><circle cx="220" cy="155" r="10"/><circle cx="210" cy="190" r="10"/>
+    <circle cx="180" cy="210" r="10"/><circle cx="144" cy="206" r="10"/><circle cx="122" cy="182" r="10"/><circle cx="118" cy="146" r="10"/><circle cx="134" cy="118" r="10"/>
+  </g>
+  <circle cx="170" cy="160" r="20" fill="#b8ad97" stroke="#2a2522" stroke-width="3"/>
+</svg>

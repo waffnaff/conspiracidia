@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="/static/studio/scene.css">
+<link rel="stylesheet" href="/static/studio/studio.css">
+<script type="application/json" id="room-data">{{ data|tojson }}</script>
+<div class="viewport" tabindex="0" role="application" aria-roledescription="investigation board"
+     aria-label="Investigation board. Drag to look around, scroll or pinch to zoom. Keys: 1 board, 2 desk, 0 fit board, Home reset, plus and minus to zoom, arrows to pan.">
+  <div class="world"></div>
+  {% if editing %}
+  <div class="handles"></div>
+  <div class="guides" aria-hidden="true"></div>
+  <div class="marquee" hidden></div>
+  <div class="pending-string" hidden></div>
+  <div class="floatbar" role="toolbar" aria-label="Text formatting" hidden>
+    <button type="button" data-format="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
+    <input type="number" data-format="size" min="8" max="96" step="1" aria-label="Font size">
+    <button type="button" data-format="bigger" title="Larger text" aria-label="Larger text">A+</button>
+    <span class="sep"></span>
+    <button type="button" data-format="bold" aria-pressed="false" title="Bold" aria-label="Bold"><b>B</b></button>
+    <button type="button" data-format="italic" aria-pressed="false" title="Italic" aria-label="Italic"><span class="italic">I</span></button>
+    <button type="button" data-format="underline" aria-pressed="false" title="Underline" aria-label="Underline"><u>U</u></button>
+    <button type="button" data-pick="ink" class="swatch ink" title="Text color" aria-label="Text color">A</button>
+    <button type="button" data-pick="highlight" class="swatch mark" title="Highlight" aria-label="Highlight">A</button>
+    <span class="sep"></span>
+    <button type="button" data-format="heading" title="Heading" aria-label="Heading">H</button>
+    <button type="button" data-format="clear" title="Clear formatting" aria-label="Clear formatting">Clear</button>
+    <button type="button" data-text="done" class="done">Done</button>
+    <div class="palette" role="dialog" aria-label="Choose a color" hidden>
+      <div class="palette-head"><span class="palette-title">Color</span><button type="button" data-color="">Automatic</button></div>
+      <div class="swatches"></div>
+      <label class="custom">Custom <input type="color" value="#a11119"></label>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<nav class="navbar" aria-label="View controls">
+  <button type="button" data-nav="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+  <button type="button" data-nav="zoom" class="zoom" title="Zoom to 100%">100%</button>
+  <button type="button" data-nav="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+  <span class="sep"></span>
+  <button type="button" data-nav="board" title="Investigation board (1)">Board</button>
+  <button type="button" data-nav="desk" title="Desk (2)">Desk</button>
+  <button type="button" data-nav="fit-board" title="Fit the whole board on screen (0)"><span class="label-long">Fit board</span><span class="label-short">Fit</span></button>
+  <button type="button" data-nav="reset" title="Reset the view (Home)">Reset</button>
+  {% if editing %}<button type="button" data-nav="focus" title="Focus the selection (F)">Selection</button>{% endif %}
+  <span class="sep"></span>
+  <button type="button" data-nav="index" title="Index of everything on the board and desk">Index</button>
+  {% if editing %}<button type="button" data-nav="map" title="Show or hide the map">Map</button>{% endif %}
+</nav>
+<svg class="minimap" role="img" aria-label="Map of the board and desk. Click or drag to move the view."></svg>
+<p class="room-status" role="status" aria-live="polite"></p>
+<dialog class="reader" aria-label="Reading view">
+  <div class="reader-top">
+    <span class="reader-kind"></span>
+    <span class="spacer"></span>
+    <button type="button" data-reader-zoom="-1" title="Smaller text" aria-label="Smaller text">A−</button>
+    <button type="button" data-reader-zoom="1" title="Larger text" aria-label="Larger text">A+</button>
+    <button type="button" data-reader="close">Close</button>
+  </div>
+  <h2 class="reader-title"></h2>
+  <figure class="reader-figure" hidden><img alt=""></figure>
+  <div class="reader-tabs"></div>
+  <div class="reader-body"></div>
+  <div class="reader-pages" hidden>
+    <button type="button" data-reader="prev">‹ Previous</button>
+    <span class="reader-count"></span>
+    <button type="button" data-reader="next">Next ›</button>
+  </div>
+  <div class="reader-strings" hidden><h3>Connected by string</h3><div class="reader-links"></div></div>
+</dialog>
+<dialog class="room-index" aria-label="Index">
+  <div class="reader-top"><b>Index</b><span class="spacer"></span><button type="button" data-close>Close</button></div>
+  <input type="search" placeholder="Find a document, photo or string" aria-label="Find in this room">
+  <div class="index-list"></div>
+</dialog>

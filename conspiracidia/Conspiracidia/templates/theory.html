@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+{% from "post.html" import meta with context %}
+{% set data = dict(mode='view', layout=layout, categories=categories,
+  meta=dict(title=item.title, category=categories[item.category], body=item.body, sources=item.sources or '',
+            author=item.author, day=item.day)) %}
+<article class="studio-room viewer" data-mode="view">
+  <div class="room-bar">
+    <a href="/" class="icon-btn" aria-label="Back to the theory files" title="Back to the theory files">{{ icon('back') }}</a>
+    <button type="button" class="room-menu" aria-expanded="false">Menu</button>
+    <h1>{{ item.title }}</h1>
+    {{ meta(item) }}
+    <button type="button" data-open=".room-details">Case details</button>
+    {% if user == item.author %}<a class="gold" href="/theory/{{ item.id }}/edit">Edit</a>{% endif %}
+  </div>
+  {% set editing = False %}
+  {% include "room.html" %}
+  <dialog class="room-details sheet paper" aria-label="Case details">
+    <button type="button" class="dialog-close" data-close>Close</button>
+    <h1>{{ item.title }}</h1>
+    <p class="byline">Filed by <a href="{{ url_for('board',name=item.author) }}">{{ item.author }}</a> &middot; {{ item.day }}</p>
+    <div class="label c{{ item.category }}">{{ categories[item.category] }}</div>
+    <h3>Description</h3>
+    <p>{{ item.body }}</p>
+    {% if item.sources %}<h3>Sources / Evidence</h3><p>{{ item.sources|urlize(target='_blank', rel='noopener noreferrer nofollow') }}</p>{% endif %}
+    {% if item.tags %}<h3>Tags</h3><p>{{ item.tags }}</p>{% endif %}
+  </dialog>
+</article>
+<script type="module" src="/static/studio/studio.js"></script>
+{% endblock %}
